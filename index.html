@@ -1,1 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
 
+  <meta name="theme-color" content="#0b111b">
+  <meta name="description"
+        content="NEON ARMOR — аркадные 2D-танки с защитой базы.">
+
+  <title>NEON ARMOR — Танки</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="brand" href="./" aria-label="Главная">
+        <span class="brand-icon">▰</span>
+
+        <span>
+          NEON <strong>ARMOR</strong>
+          <small>АРКАДНЫЕ ТАНКИ</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="record">
+          Рекорд <strong id="recordValue">0</strong>
+        </span>
+
+        <button id="soundButton"
+                class="icon-button"
+                title="Включить или выключить звук"
+                aria-label="Переключить звук">
+          ♪
+        </button>
+
+        <button id="pauseButton"
+                class="icon-button"
+                title="Пауза"
+                aria-label="Пауза">
+          Ⅱ
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hud" aria-label="Статистика игры">
+        <div class="hud-item">
+          <span>СЧЁТ</span>
+          <strong id="scoreValue">000000</strong>
+        </div>
+
+        <div class="hud-item">
+          <span>ВОЛНА</span>
+          <strong id="waveValue">01</strong>
+        </div>
+
+        <div class="hud-item">
+          <span>БРОНЯ</span>
+          <div class="health-track">
+            <i id="healthBar"></i>
+          </div>
+          <small id="healthValue">100%</small>
+        </div>
+
+        <div class="hud-item">
+          <span>ЖИЗНИ</span>
+          <strong id="livesValue" class="accent">3</strong>
+        </div>
+
+        <div class="hud-item">
+          <span>БАЗА</span>
+          <strong id="baseValue">100%</strong>
+        </div>
+      </section>
+
+      <section class="game-shell" id="gameShell">
+        <canvas id="game"
+                width="1120"
+                height="720"
+                aria-label="Игровое поле">
+          Ваш браузер не поддерживает Canvas.
+        </canvas>
+
+        <div class="vignette"></div>
+
+        <div class="game-notice" id="notice" aria-live="polite"></div>
+
+        <!-- Главное меню -->
+        <section class="overlay" id="menuScreen">
+          <div class="menu-card">
+            <div class="eyebrow">ЗАЩИТИ БАЗУ. ПРОДЕРЖИСЬ ДОЛЬШЕ.</div>
+
+            <h1>NEON<br><span>ARMOR</span></h1>
+
+            <p class="menu-description">
+              Твой танк. Твоя база. Бесконечные волны.
+            </p>
+
+            <div class="menu-buttons">
+              <button class="button primary" id="startButton">
+                НАЧАТЬ ИГРУ <span>→</span>
+              </button>
+
+              <button class="button" id="settingsButton">
+                НАСТРОЙКИ
+              </button>
+
+              <button class="button subtle" id="helpButton">
+                КАК ИГРАТЬ
+              </button>
+            </div>
+
+            <div class="menu-footer">WASD / СТРЕЛКИ · МЫШЬ · ПРОБЕЛ</div>
+          </div>
+        </section>
+
+        <!-- Пауза -->
+        <section class="overlay hidden" id="pauseScreen">
+          <div class="panel">
+            <div class="eyebrow">МОЖНО ПЕРЕВЕСТИ ДУХ</div>
+            <h2>Пауза</h2>
+
+            <div class="menu-buttons">
+              <button class="button primary" id="resumeButton">
+                ПРОДОЛЖИТЬ
+              </button>
+
+              <button class="button" id="pauseSettingsButton">
+                НАСТРОЙКИ
+              </button>
+
+              <button class="button subtle" id="exitButton">
+                В ГЛАВНОЕ МЕНЮ
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Настройки -->
+        <section class="overlay hidden" id="settingsScreen">
+          <div class="panel">
+            <div class="eyebrow">ТВОЯ ИГРА — ТВОИ ПРАВИЛА</div>
+            <h2>Настройки</h2>
+
+            <label class="setting-row" for="difficulty">
+              <span>Сложность</span>
+
+              <select id="difficulty">
+                <option value="easy">Легко</option>
+                <option value="normal">Нормально</option>
+                <option value="hard">Сложно</option>
+              </select>
+            </label>
+
+            <label class="setting-row" for="soundEnabled">
+              <span>Звук</span>
+              <input id="soundEnabled" type="checkbox">
+            </label>
+
+            <label class="setting-row" for="volume">
+              <span>Громкость</span>
+              <input id="volume" type="range"
+                     min="0" max="100" value="45">
+            </label>
+
+            <label class="setting-row" for="particlesEnabled">
+              <span>Частицы и эффекты</span>
+              <input id="particlesEnabled" type="checkbox" checked>
+            </label>
+
+            <label class="setting-row" for="shakeEnabled">
+              <span>Тряска экрана</span>
+              <input id="shakeEnabled" type="checkbox" checked>
+            </label>
+
+            <p class="panel-note">
+              Настройки и рекорд сохраняются в этом браузере.
+            </p>
+
+            <button class="button primary" id="closeSettingsButton">
+              ГОТОВО
+            </button>
+          </div>
+        </section>
+
+        <!-- Помощь -->
+        <section class="overlay hidden" id="helpScreen">
+          <div class="panel help-panel">
+            <div class="eyebrow">КРАТКИЙ ИНСТРУКТАЖ</div>
+            <h2>Как играть</h2>
+
+            <div class="help-row">
+              <kbd>W A S D</kbd><span>или стрелки — движение</span>
+            </div>
+
+            <div class="help-row">
+              <kbd>МЫШЬ</kbd><span>направление башни</span>
+            </div>
+
+            <div class="help-row">
+              <kbd>ЛКМ / ПРОБЕЛ</kbd><span>стрельба</span>
+            </div>
+
+            <div class="help-row">
+              <kbd>ESC / P</kbd><span>пауза</span>
+            </div>
+
+            <p>
+              Уничтожай противников и защищай голубую базу.
+              Кирпичные стены можно разрушить, металлические — нельзя.
+            </p>
+
+            <p>
+              Подбирай бонусы: <b class="green">+</b> — ремонт,
+              <b class="blue">S</b> — щит,
+              <b class="yellow">F</b> — скорострельность.
+            </p>
+
+            <p>
+              На телефоне используй кнопки под полем.
+              Башня автоматически наводится на ближайшего врага.
+            </p>
+
+            <button class="button primary" id="closeHelpButton">
+              ПОНЯТНО
+            </button>
+          </div>
+        </section>
+
+        <!-- Конец игры -->
+        <section class="overlay hidden" id="gameoverScreen">
+          <div class="panel result-panel">
+            <div class="eyebrow" id="resultReason">БРОНЯ НЕ ВЫДЕРЖАЛА</div>
+            <h2>Игра окончена</h2>
+
+            <div class="result-score" id="finalScore">0</div>
+            <p id="finalStats">Волна 1 · Уничтожено: 0</p>
+
+            <div class="menu-buttons">
+              <button class="button primary" id="restartButton">
+                ЕЩЁ РАЗ
+              </button>
+
+              <button class="button subtle" id="resultMenuButton">
+                В МЕНЮ
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="touch-controls" aria-label="Сенсорное управление">
+        <div class="dpad">
+          <button class="touch-key up"
+                  data-key="ArrowUp" aria-label="Вперёд">▲</button>
+
+          <button class="touch-key left"
+                  data-key="ArrowLeft" aria-label="Влево">◀</button>
+
+          <span class="dpad-center">✦</span>
+
+          <button class="touch-key right"
+                  data-key="ArrowRight" aria-label="Вправо">▶</button>
+
+          <button class="touch-key down"
+                  data-key="ArrowDown" aria-label="Назад">▼</button>
+        </div>
+
+        <div class="touch-hint">
+          АВТОПРИЦЕЛ<br>
+          <small>удерживай огонь</small>
+        </div>
+
+        <button class="fire-button"
+                id="touchFire"
+                aria-label="Стрелять">
+          <span>◎</span>
+          ОГОНЬ
+        </button>
+      </section>
+
+      <footer class="footer">
+        <span><i></i> Локальная игра · без регистрации</span>
+        <span>Защищай базу. Побей свой рекорд.</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
